@@ -1,0 +1,50 @@
+{
+  "display_information": {
+    "name": "MCP Connect",
+    "description": "OpenClaw などのエージェントから Slack 公式 MCP を使うための共用 app。メンバーが各自で許可する"
+  },
+  "oauth_config": {
+    "redirect_urls": [
+      "https://slack-mcp-oauth-tmllab.iodine2.workers.dev/callback"
+    ],
+    "scopes": {
+      "user": [
+        "canvases:read",
+        "canvases:write",
+        "channels:history",
+        "channels:read",
+        "channels:write",
+        "chat:write",
+        "emoji:read",
+        "files:read",
+        "files:write",
+        "groups:history",
+        "groups:read",
+        "groups:write",
+        "im:history",
+        "im:read",
+        "im:write",
+        "lists:read",
+        "lists:write",
+        "mpim:history",
+        "mpim:read",
+        "mpim:write",
+        "reactions:read",
+        "reactions:write",
+        "search:read.files",
+        "search:read.im",
+        "search:read.mpim",
+        "search:read.private",
+        "search:read.public",
+        "search:read.users",
+        "users:read",
+        "users:read.email"
+      ]
+    }
+  },
+  "settings": {
+    "org_deploy_enabled": false,
+    "socket_mode_enabled": false,
+    "token_rotation_enabled": false
+  }
+}

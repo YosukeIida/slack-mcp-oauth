@@ -1,0 +1,25 @@
+# ワークスペースごとに Worker を 1 つ立てる（Slack の内部 app は 1 ワークスペースにしか使えないため）。
+# deploy は `wrangler deploy --env <ws>`、secret は `wrangler secret put SLACK_CLIENT_SECRET --env <ws>`。
+name = "slack-mcp-oauth"
+main = "src/index.js"
+compatibility_date = "2026-10-01"
+
+# SLACK_SCOPES は Slack 公式 MCP が対応する user scope の全部（https://mcp.slack.com/.well-known/oauth-protected-resource の scopes_supported）。vars は環境に継承されないので各環境に書く。
+
+[env.tmllab]
+name = "slack-mcp-oauth-tmllab"
+
+[env.tmllab.vars]
+SLACK_SCOPES = "canvases:read,canvases:write,channels:history,channels:read,channels:write,chat:write,emoji:read,files:read,files:write,groups:history,groups:read,groups:write,im:history,im:read,im:write,lists:read,lists:write,mpim:history,mpim:read,mpim:write,reactions:read,reactions:write,search:read.files,search:read.im,search:read.mpim,search:read.private,search:read.public,search:read.users,users:read,users:read.email"
+WORKSPACE_NAME = "TMLlab"
+SLACK_TEAM_ID = "T05RX3HH4V9"
+SLACK_CLIENT_ID = "5881119582995.12244604185728"
+
+[env.nutmeg]
+name = "slack-mcp-oauth-nutmeg"
+
+[env.nutmeg.vars]
+SLACK_SCOPES = "canvases:read,canvases:write,channels:history,channels:read,channels:write,chat:write,emoji:read,files:read,files:write,groups:history,groups:read,groups:write,im:history,im:read,im:write,lists:read,lists:write,mpim:history,mpim:read,mpim:write,reactions:read,reactions:write,search:read.files,search:read.im,search:read.mpim,search:read.private,search:read.public,search:read.users,users:read,users:read.email"
+WORKSPACE_NAME = "NUTMEG"
+SLACK_TEAM_ID = "TDPV7N27K"
+SLACK_CLIENT_ID = "465993750257.12216112724882"
