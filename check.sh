@@ -5,7 +5,8 @@ base="${1:-}"
 cd "$(dirname "$0")"
 
 toml="$(nix eval --impure --json --expr "builtins.fromTOML (builtins.readFile \"$PWD/wrangler.toml\")")"
-for ws in $(jq -r '.env | keys[]' <<<"$toml"); do
+envs="$(jq -r '.env | keys[]' <<<"$toml")"
+for ws in $envs; do
   e="$(jq -c --arg ws "$ws" '.env[$ws]' <<<"$toml")"
   for v in SLACK_SCOPES WORKSPACE_NAME SLACK_TEAM_ID SLACK_CLIENT_ID; do
     jq -e --arg v "$v" '.vars | has($v)' <<<"$e" >/dev/null || { echo "NG: [env.${ws}.vars]に${v}がない（varsは環境に継承されない）"; exit 1; }
