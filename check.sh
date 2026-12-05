@@ -5,7 +5,7 @@ base="${1:-}"
 cd "$(dirname "$0")"
 
 toml="$(nix eval --impure --json --expr "builtins.fromTOML (builtins.readFile \"$PWD/wrangler.toml\")")"
-envs="$(jq -r '.env | keys[]' <<<"$toml")"
+envs="$(jq -er '.env | select(type == "object" and length > 0) | keys[]' <<<"$toml")"
 for ws in $envs; do
   e="$(jq -c --arg ws "$ws" '.env[$ws]' <<<"$toml")"
   for v in SLACK_SCOPES WORKSPACE_NAME SLACK_TEAM_ID SLACK_CLIENT_ID; do

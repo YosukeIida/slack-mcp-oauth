@@ -5,7 +5,7 @@ Slack公式のMCPサーバー（`https://mcp.slack.com/mcp`）をOpenClawなど�
 - Slackのappはワークスペースに1つだけ作り，全員で共用する（appの枠を人数分使わない）．
 - 公式MCPはSlackに登録されたappを通したOAuthしか受け付けず，tokenの受け取りにappのclient secretが必要である（`client_secret_post`，動的クライアント登録なし）．secretはこのWorkerだけが持つ．
 - tokenは保存しない．許可したブラウザにだけ一度表示する．
-- Claude Code・claude.aiからは，この受け口は必要ない．
+- Claude Code・claude.aiでは，claude.aiのSlackコネクタを使う．
 
 ## 構成
 
