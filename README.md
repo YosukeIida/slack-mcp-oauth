@@ -1,32 +1,35 @@
 # slack-mcp-oauth
 
-Slack 公式の MCP サーバー（`https://mcp.slack.com/mcp`）を OpenClaw などのエージェントから使うための user token を、ワークスペースのメンバーが自分で受け取る OAuth の受け口（Cloudflare Worker）。
+Slack公式のMCPサーバー（`https://mcp.slack.com/mcp`）をOpenClawなどのエージェントから使うためのuser tokenを，ワークスペースのメンバーが自分で受け取るOAuthの受け口（Cloudflare Worker）．
 
-- Slack の app はワークスペースに 1 つだけ作り、全員で共用する（app の枠を人数分使わない）。
-- 公式 MCP は Slack に登録された app を通した OAuth しか受け付けず、token の受け取りに app の client secret が要る（`client_secret_post`、動的クライアント登録なし）。secret はこの Worker だけが持つ。
-- token は保存しない。許可したブラウザにだけ一度表示する。
-- Claude Code / claude.ai からは claude.ai の Slack コネクタを使えばよく、この受け口は要らない。
+- Slackのappはワークスペースに1つだけ作り，全員で共用する（appの枠を人数分使わない）．
+- 公式MCPはSlackに登録されたappを通したOAuthしか受け付けず，tokenの受け取りにappのclient secretが必要である（`client_secret_post`，動的クライアント登録なし）．secretはこのWorkerだけが持つ．
+- tokenは保存しない．許可したブラウザにだけ一度表示する．
+- Claude Code・claude.aiからは，この受け口は必要ない．
 
 ## 構成
 
 | 場所 | 内容 |
 |---|---|
-| `src/index.js` | `/`（説明）、`/login`（Slack の認可へ）、`/callback`（token を受け取って表示） |
-| `wrangler.toml` | ワークスペース名・team ID・client ID・scope（公式 MCP が対応する user scope の全部） |
-| Worker の secret | `SLACK_CLIENT_SECRET` |
+| `src/index.js` | `/`（説明），`/login`（Slackの認可へ），`/callback`（tokenを受け取って表示） |
+| `wrangler.toml` | ワークスペースごとの環境（`[env.<ws>]`）．ワークスペース名・team ID・client ID・user scope |
+| `slack/<ws>.json` | Slackのappのmanifest（Redirect URLとuser scope） |
+| Workerのsecret | `SLACK_CLIENT_SECRET` |
+| `check.sh` | `wrangler.toml`と`slack/<ws>.json`の食い違いを確かめる．WorkerのURLを渡すと，`/login`の転送先と，cookieの無い`state`の拒否も確かめる．tokenの交換とsecretの有無は確かめない |
 
-## 立ち上げ（ワークスペースごとに 1 回）
+## 立ち上げ（ワークスペースごとに1回）
 
-1. `direnv allow`（devshell に wrangler が入る）。`wrangler login`。以下の `<ws>` は `wrangler.toml` の環境名（`tmllab`・`nutmeg`）
-2. `wrangler deploy --env <ws>` で Worker の URL（`https://slack-mcp-oauth-<ws>.<subdomain>.workers.dev`）を確かめる
-3. Slack で内部 app を作る（user scope は `wrangler.toml` の `SLACK_SCOPES`、Redirect URL は `<Worker の URL>/callback`）。「Agents」の「Slack Model Context Protocol (MCP) Server」を有効にする
-4. `wrangler.toml` の `[env.<ws>.vars]` の `SLACK_CLIENT_ID` を埋め、`wrangler secret put SLACK_CLIENT_SECRET --env <ws>`、`wrangler deploy --env <ws>`
-5. `./check.sh <Worker の URL>` で受け口の動作を確かめる
+1. `direnv allow`（devshellにwranglerが入る）．`wrangler login`
+2. `wrangler.toml`に既存の環境を写して`[env.<ws>]`と`[env.<ws>.vars]`を足し，`name`・`WORKSPACE_NAME`・`SLACK_TEAM_ID`を書き換える．`SLACK_CLIENT_ID`は空にしておく
+3. `wrangler deploy --env <ws>`でWorkerのURL（`https://slack-mcp-oauth-<ws>.<subdomain>.workers.dev`）を確かめる
+4. 既存の`slack/*.json`を写して`slack/<ws>.json`を作り，`./check.sh`が通るまで直す．Slackでこのmanifestから内部appを作り，「Agents」の「Slack Model Context Protocol (MCP) Server」を有効にする
+5. `SLACK_CLIENT_ID`を埋め，`wrangler secret put SLACK_CLIENT_SECRET --env <ws>`，`wrangler deploy --env <ws>`
+6. `./check.sh <WorkerのURL>`
 
 ## メンバーの使い方
 
-1. Worker の URL を開き、「Slack で許可する」
-2. 表示された token をファイル（例: `~/.secrets/slack-user-token`、権限 600）に置く
-3. エージェントの MCP 設定で、`https://mcp.slack.com/mcp`（Streamable HTTP）に `Authorization: Bearer <token>` を付けて接続する
+1. WorkerのURLを開き，「Slack で許可する」
+2. 表示されたtokenをファイル（例: `~/.secrets/slack-user-token`，権限600）に置く
+3. エージェントのMCP設定で，`https://mcp.slack.com/mcp`（Streamable HTTP）に`Authorization: Bearer <token>`を付けて接続する
 
-取り消しは Slack の「アプリを管理する」からこの app の許可を外す（token も無効になる）。
+取り消しはSlackの「アプリを管理する」からこのappの許可を外す（tokenも無効になる）．
